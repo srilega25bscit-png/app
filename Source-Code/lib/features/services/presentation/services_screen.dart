@@ -1,0 +1,211 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/responsive_layout.dart';
+import '../../../core/widgets/section_header.dart';
+
+class _ServiceItem {
+  const _ServiceItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.statusLabel,
+    required this.details,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String statusLabel;
+  final List<String> details;
+}
+
+const List<_ServiceItem> _services = [
+  _ServiceItem(
+    icon: Icons.app_registration_rounded,
+    title: 'Voter Registration Guide',
+    subtitle: 'Step-by-step enrollment for new and relocating voters.',
+    statusLabel: 'Guide',
+    details: [
+      'Prepare valid identity and address proof',
+      'Submit enrollment form online or at local office',
+      'Track your verification reference number',
+    ],
+  ),
+  _ServiceItem(
+    icon: Icons.verified_user_rounded,
+    title: 'Eligibility Checker',
+    subtitle: 'Verify minimum age, citizenship, and residency rules.',
+    statusLabel: 'Check',
+    details: [
+      'Must meet the legal minimum voting age',
+      'Must be an eligible citizen of the constituency',
+      'Active residency in your registered ward',
+    ],
+  ),
+  _ServiceItem(
+    icon: Icons.location_on_rounded,
+    title: 'Polling Station Locator',
+    subtitle: 'Know what to bring and how to locate your booth.',
+    statusLabel: 'Locator',
+    details: [
+      'Carry an accepted photo ID on polling day',
+      'Check booth timing and accessibility options',
+      'Review constituency boundary updates in advance',
+    ],
+  ),
+  _ServiceItem(
+    icon: Icons.description_rounded,
+    title: 'Document Checklist',
+    subtitle: 'Required proofs for enrollment and profile updates.',
+    statusLabel: 'Checklist',
+    details: [
+      'Government-issued photo identification',
+      'Recent address or utility verification',
+      'Passport-size photograph (if filing offline)',
+    ],
+  ),
+];
+
+class ServicesScreen extends StatelessWidget {
+  const ServicesScreen({super.key});
+
+  void _showServiceSheet(BuildContext context, _ServiceItem item) {
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          0,
+          AppSpacing.lg,
+          AppSpacing.xl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: colorScheme.primary.withValues(alpha: 0.12),
+                  child: Icon(item.icon, color: colorScheme.primary),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(item.title, style: textTheme.titleLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(item.subtitle, style: textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.md),
+            for (final step in item.details) ...[
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: AppColors.primaryBlue,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: Text(step, style: textTheme.bodyLarge)),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isWide = ResponsiveLayout.isWide(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Icon(Icons.grid_view_rounded, color: colorScheme.primary),
+            const SizedBox(width: AppSpacing.sm),
+            const Text('Voter Services'),
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: ResponsiveLayout(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SectionHeader(title: 'Available Services'),
+              GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: isWide ? 2 : 1,
+                  crossAxisSpacing: AppSpacing.sm,
+                  mainAxisSpacing: AppSpacing.sm,
+                  mainAxisExtent: 120,
+                ),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _services.length,
+                itemBuilder: (context, index) {
+                  final item = _services[index];
+                  return AppCard(
+                    onTap: () => _showServiceSheet(context, item),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary.withValues(alpha: 0.1),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusSm),
+                          ),
+                          child: Icon(item.icon, color: colorScheme.primary),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: textTheme.titleMedium,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                item.subtitle,
+                                style: textTheme.bodySmall,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right_rounded),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

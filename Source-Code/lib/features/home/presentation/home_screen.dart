@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -7,15 +8,17 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../auth/data/auth_controller.dart';
+import '../../updates/presentation/updates_screen.dart';
 import '../data/notes_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _addSampleNote(WidgetRef ref) {
+  void _addReminder(WidgetRef ref) {
     ref.read(notesRepositoryProvider).addNote(
-          title: 'Sample Entry ${DateTime.now().second}',
-          content: 'Stored offline with Drift / SQLite',
+          title: 'Polling Reminder #${DateTime.now().second}',
+          content: 'Bring valid photo ID and verify booth location.',
         );
   }
 
@@ -23,24 +26,36 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final authUser = ref.watch(authControllerProvider).user;
     final notesAsync = ref.watch(notesStreamProvider);
     final isWide = ResponsiveLayout.isWide(context);
+    final firstName = (authUser?.fullName ?? '').trim().split(' ').first;
+    final greeting =
+        firstName.isNotEmpty ? 'Hello, $firstName' : 'Welcome to Electra';
 
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
-            Icon(Icons.apps_rounded, color: colorScheme.primary),
+            Icon(Icons.how_to_vote_rounded, color: colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            const Text('Home'),
+            const Text('Electra'),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Important Updates',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () => context.go('/updates'),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: ResponsiveLayout(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Hero greeting banner
               AppCard(
                 gradient: true,
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -56,25 +71,40 @@ class HomeScreen extends ConsumerWidget {
                         color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'Blue & White Material 3',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            authUser?.isEmailVerified == true
+                                ? Icons.verified_rounded
+                                : Icons.how_to_vote_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            authUser?.isEmailVerified == true
+                                ? 'Verified Voter Account'
+                                : 'Your Vote, Your Voice',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      'Project Setup Ready',
+                      greeting,
                       style: textTheme.headlineSmall?.copyWith(
                         color: Colors.white,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Riverpod · GoRouter · Drift (SQLite) · SharedPreferences · Responsive UI',
+                      'Access voter services, check eligibility, and stay updated with the latest election announcements.',
                       style: textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
@@ -83,41 +113,140 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'Quick Overview'),
+              // Quick-access cards
+              const SectionHeader(title: 'Quick Access'),
               GridView(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: isWide ? 3 : 2,
+                  crossAxisCount: isWide ? 4 : 2,
                   crossAxisSpacing: AppSpacing.sm,
                   mainAxisSpacing: AppSpacing.sm,
-                  mainAxisExtent: 112,
+                  mainAxisExtent: 136,
                 ),
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                children: const [
-                  _StatTile(
-                    icon: Icons.palette_rounded,
-                    label: 'Theme',
-                    value: 'Blue & White',
+                children: [
+                  _QuickAccessCard(
+                    icon: Icons.app_registration_rounded,
+                    title: 'Register',
+                    subtitle: 'Enrollment guide',
+                    onTap: () => context.go('/services'),
                   ),
-                  _StatTile(
-                    icon: Icons.storage_rounded,
-                    label: 'Backend',
-                    value: 'Offline SQLite',
+                  _QuickAccessCard(
+                    icon: Icons.verified_user_rounded,
+                    title: 'Eligibility',
+                    subtitle: 'Check criteria',
+                    onTap: () => context.go('/services'),
                   ),
-                  _StatTile(
-                    icon: Icons.devices_rounded,
-                    label: 'Layout',
-                    value: 'Responsive',
+                  _QuickAccessCard(
+                    icon: Icons.location_on_rounded,
+                    title: 'Polling Booth',
+                    subtitle: 'Station locator',
+                    onTap: () => context.go('/services'),
+                  ),
+                  _QuickAccessCard(
+                    icon: Icons.campaign_rounded,
+                    title: 'Updates',
+                    subtitle: 'Latest alerts',
+                    onTap: () => context.go('/updates'),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
+              // Voter Services highlight
               SectionHeader(
-                title: 'Local Notes',
+                title: 'Voter Services',
+                trailing: TextButton(
+                  onPressed: () => context.go('/services'),
+                  child: const Text('Explore All'),
+                ),
+              ),
+              AppCard(
+                onTap: () => context.go('/services'),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary.withValues(alpha: 0.12),
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusSm),
+                      ),
+                      child: Icon(Icons.description_rounded,
+                          color: colorScheme.primary),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Document & Registration Checklist',
+                              style: textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Prepare required proofs and verify your constituency status.',
+                            style: textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              // Important Updates preview
+              SectionHeader(
+                title: 'Important Updates',
+                trailing: TextButton(
+                  onPressed: () => context.go('/updates'),
+                  child: const Text('View All'),
+                ),
+              ),
+              for (final update in kElectionUpdates.take(2)) ...[
+                AppCard(
+                  onTap: () => context.go('/updates'),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        backgroundColor:
+                            colorScheme.primary.withValues(alpha: 0.1),
+                        child: Icon(update.icon,
+                            color: colorScheme.primary, size: 20),
+                      ),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(update.title, style: textTheme.titleMedium),
+                            const SizedBox(height: 2),
+                            Text(update.summary, style: textTheme.bodySmall),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${update.category} · ${update.dateLabel}',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colorScheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
+              const SizedBox(height: AppSpacing.md),
+              // Offline-first personal polling reminders (Drift SQLite)
+              SectionHeader(
+                title: 'My Polling Reminders',
                 trailing: TextButton.icon(
-                  onPressed: () => _addSampleNote(ref),
+                  onPressed: () => _addReminder(ref),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add Entry'),
+                  label: const Text('Add'),
                 ),
               ),
               notesAsync.when(
@@ -141,12 +270,12 @@ class HomeScreen extends ConsumerWidget {
                     return AppCard(
                       padding: EdgeInsets.zero,
                       child: AppEmptyState(
-                        icon: Icons.storage_rounded,
-                        title: 'No records yet',
+                        icon: Icons.event_note_rounded,
+                        title: 'No reminders saved',
                         subtitle:
-                            'Tap Add Entry to store your first offline record in SQLite.',
-                        actionLabel: 'Add Sample Note',
-                        onAction: () => _addSampleNote(ref),
+                            'Save personal offline reminders for polling day.',
+                        actionLabel: 'Add Reminder',
+                        onAction: () => _addReminder(ref),
                       ),
                     );
                   }
@@ -164,7 +293,7 @@ class HomeScreen extends ConsumerWidget {
                               backgroundColor:
                                   colorScheme.primary.withValues(alpha: 0.1),
                               child: Icon(
-                                Icons.description_outlined,
+                                Icons.bookmark_outline_rounded,
                                 color: colorScheme.primary,
                               ),
                             ),
@@ -191,24 +320,26 @@ class HomeScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addSampleNote(ref),
+        onPressed: () => _addReminder(ref),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add'),
+        label: const Text('Reminder'),
       ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
+class _QuickAccessCard extends StatelessWidget {
+  const _QuickAccessCard({
     required this.icon,
-    required this.label,
-    required this.value,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
   });
 
   final IconData icon;
-  final String label;
-  final String value;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -216,17 +347,32 @@ class _StatTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 22, color: colorScheme.primary),
-          const SizedBox(height: AppSpacing.xs),
-          Text(label, style: textTheme.bodySmall),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: colorScheme.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 20, color: colorScheme.primary),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            value,
+            title,
             style: textTheme.titleMedium,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          Text(
+            subtitle,
+            style: textTheme.bodySmall,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
