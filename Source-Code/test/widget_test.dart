@@ -6,6 +6,7 @@ import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/polling_station/presentation/polling_station_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
+import 'package:app/features/quiz/presentation/quiz_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
 import 'package:app/features/search/presentation/global_search_screen.dart';
 import 'package:app/features/updates/presentation/updates_screen.dart';
@@ -547,5 +548,44 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('KEY TAKEAWAYS'), findsOneWidget);
+  });
+
+  testWidgets('Quiz screen plays Easy level, shows explanation, and tracks score',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/quiz',
+      routes: [
+        GoRoute(
+          path: '/quiz',
+          builder: (context, state) => const QuizScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0% Learning Mastery'), findsOneWidget);
+    expect(find.text('Easy'), findsOneWidget);
+
+    await tester.tap(find.text('Easy'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Question 1 of 3'), findsOneWidget);
+    await tester.tap(find.text('18 years'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text('Score: 1'), findsOneWidget);
   });
 }

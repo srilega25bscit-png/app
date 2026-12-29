@@ -15,6 +15,7 @@ import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/polling_station/presentation/polling_station_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/quiz/presentation/quiz_screen.dart';
 import '../../features/registration_guide/presentation/registration_guide_screen.dart';
 import '../../features/search/presentation/global_search_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
@@ -124,13 +125,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _fadePage(state, const AwarenessScreen()),
       ),
       GoRoute(
-        path: '/faq',
-        pageBuilder: (context, state) => _fadePage(state, const FaqScreen()),
-      ),
-      GoRoute(
-        path: '/awareness',
-        pageBuilder: (context, state) =>
-            _fadePage(state, const AwarenessScreen()),
+        path: '/quiz',
+        pageBuilder: (context, state) => _fadePage(state, const QuizScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

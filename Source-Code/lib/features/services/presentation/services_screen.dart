@@ -102,6 +102,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.quiz_rounded,
+    title: 'Voter Knowledge Quiz',
+    subtitle: 'Interactive quizzes with scores, explanations & progress.',
+    statusLabel: 'Quiz',
+    details: [
+      'Easy, Medium, and Hard difficulty levels',
+      'Instant answer explanations & scoring',
+      'Saved learning mastery & best scores',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -230,6 +241,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/faq');
                       } else if (item.title == 'Voter Awareness Library') {
                         context.push('/awareness');
+                      } else if (item.title == 'Voter Knowledge Quiz') {
+                        context.push('/quiz');
                       } else {
                         _showServiceSheet(context, item);
                       }
