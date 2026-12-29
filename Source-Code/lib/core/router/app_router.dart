@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/admin/presentation/admin_dashboard_screen.dart';
+import '../../features/admin/presentation/admin_login_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
@@ -133,6 +135,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/bookmarks',
         pageBuilder: (context, state) =>
             _fadePage(state, const BookmarksScreen()),
+      ),
+      GoRoute(
+        path: '/admin/login',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const AdminLoginScreen()),
+      ),
+      GoRoute(
+        path: '/admin',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const AdminDashboardScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

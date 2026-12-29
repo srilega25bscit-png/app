@@ -218,6 +218,24 @@ class SettingsScreen extends ConsumerWidget {
                       leading: CircleAvatar(
                         backgroundColor:
                             colorScheme.primary.withValues(alpha: 0.1),
+                        child: Icon(Icons.admin_panel_settings_rounded,
+                            color: colorScheme.primary),
+                      ),
+                      title: Text('Admin Dashboard',
+                          style: textTheme.titleMedium),
+                      subtitle: Text(
+                        'Manage FAQs, articles, announcements & voter info',
+                        style: textTheme.bodySmall,
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/admin/login'),
+                    ),
+                    const Divider(height: AppSpacing.lg),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            colorScheme.primary.withValues(alpha: 0.1),
                         child: Icon(Icons.help_outline_rounded,
                             color: colorScheme.primary),
                       ),

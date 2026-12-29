@@ -1,5 +1,7 @@
 import 'package:app/app.dart';
 import 'package:app/core/database/database_providers.dart';
+import 'package:app/features/admin/presentation/admin_dashboard_screen.dart';
+import 'package:app/features/admin/presentation/admin_login_screen.dart';
 import 'package:app/features/awareness/presentation/awareness_screen.dart';
 import 'package:app/features/bookmarks/data/bookmarks_controller.dart';
 import 'package:app/features/bookmarks/presentation/bookmarks_screen.dart';
@@ -638,5 +640,50 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No bookmarks saved yet'), findsOneWidget);
+  });
+
+  testWidgets('Admin login sets up credentials and opens content dashboard',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/admin/login',
+      routes: [
+        GoRoute(
+          path: '/admin/login',
+          builder: (context, state) => const AdminLoginScreen(),
+        ),
+        GoRoute(
+          path: '/admin',
+          builder: (context, state) => const AdminDashboardScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Set Up Admin Access'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'admin@electra.org');
+    await tester.enterText(fields.at(1), 'Secure123');
+    await tester.enterText(fields.at(2), 'Secure123');
+
+    await tester.ensureVisible(find.text('Create Admin & Continue'));
+    await tester.tap(find.text('Create Admin & Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Admin Dashboard'), findsOneWidget);
+    expect(find.text('4 Managed Entries'), findsOneWidget);
+    expect(find.text('How do I check my name in the voter list?'), findsOneWidget);
   });
 }
