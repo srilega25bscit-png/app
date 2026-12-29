@@ -1,19 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../onboarding/data/onboarding_controller.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _logoScale;
@@ -63,13 +65,14 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _controller.forward();
-    _navTimer = Timer(const Duration(milliseconds: 2400), _goHome);
+    _navTimer = Timer(const Duration(milliseconds: 2400), _navigateNext);
   }
 
-  void _goHome() {
+  void _navigateNext() {
     _navTimer?.cancel();
     if (!mounted) return;
-    context.go('/home');
+    final completed = ref.read(onboardingCompletedProvider);
+    context.go(completed ? '/home' : '/onboarding');
   }
 
   @override
@@ -84,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen>
     final textTheme = Theme.of(context).textTheme;
 
     return GestureDetector(
-      onTap: _goHome,
+      onTap: _navigateNext,
       child: Scaffold(
         body: Container(
           width: double.infinity,
@@ -94,7 +97,6 @@ class _SplashScreenState extends State<SplashScreen>
           ),
           child: Stack(
             children: [
-              // Subtle decorative rings
               Positioned(
                 top: -80,
                 right: -60,
@@ -119,7 +121,6 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
               ),
-              // Main animated branding
               Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -183,7 +184,6 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
               ),
-              // Bottom progress indicator
               Positioned(
                 left: 0,
                 right: 0,

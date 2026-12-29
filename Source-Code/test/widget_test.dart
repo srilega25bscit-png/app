@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets(
-      'Splash screen animates Electra branding then navigates to Home and Settings',
+  testWidgets('First-time flow: Splash -> Onboarding (4 slides) -> Home -> Settings',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -23,15 +22,32 @@ void main() {
       ),
     );
 
-    // Initial splash frame renders Electra branding & tagline
+    // Splash screen
     await tester.pump(const Duration(milliseconds: 800));
     expect(find.text('Electra'), findsOneWidget);
     expect(find.text('Your Vote, Your Voice'), findsOneWidget);
 
-    // Advance past splash timer and settle smooth transition into Home
+    // Transitions to Onboarding
     await tester.pump(const Duration(milliseconds: 2000));
     await tester.pumpAndSettle();
 
+    expect(find.text('Voter Awareness'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Simple Registration'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Check Eligibility'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Electra Benefits'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
+    await tester.pumpAndSettle();
+
+    // Home screen
     expect(find.text('Project Setup Ready'), findsOneWidget);
     expect(find.text('No records yet'), findsOneWidget);
 
@@ -40,6 +56,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('APPEARANCE'), findsOneWidget);
-    expect(find.text('Theme Mode'), findsOneWidget);
+    expect(find.text('Replay Onboarding Tour'), findsOneWidget);
   });
 }
