@@ -140,7 +140,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.verified_user_rounded,
                     title: 'Eligibility',
                     subtitle: 'Check criteria',
-                    onTap: () => context.go('/services'),
+                    onTap: () => context.push('/eligibility'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.location_on_rounded,

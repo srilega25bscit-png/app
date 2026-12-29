@@ -1,6 +1,7 @@
 import 'package:app/app.dart';
 import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/home/data/notes_repository.dart';
+import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -116,5 +117,40 @@ void main() {
     expect(find.text('PREFERENCES'), findsOneWidget);
     expect(find.text('ACCOUNT SETTINGS'), findsOneWidget);
     expect(find.text('Save Changes'), findsOneWidget);
+  });
+
+  testWidgets('Eligibility screen updates interactive checklist count',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/eligibility',
+      routes: [
+        GoRoute(
+          path: '/eligibility',
+          builder: (context, state) => const EligibilityScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 6 Requirements Met'), findsOneWidget);
+    expect(find.text('Age (18+)'), findsOneWidget);
+    expect(find.text('Citizenship'), findsOneWidget);
+
+    await tester.tap(find.text('I am 18 years old or older'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 6 Requirements Met'), findsOneWidget);
   });
 }

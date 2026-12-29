@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -161,7 +162,13 @@ class ServicesScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final item = _services[index];
                   return AppCard(
-                    onTap: () => _showServiceSheet(context, item),
+                    onTap: () {
+                      if (item.title == 'Eligibility Checker') {
+                        context.push('/eligibility');
+                      } else {
+                        _showServiceSheet(context, item);
+                      }
+                    },
                     child: Row(
                       children: [
                         Container(
