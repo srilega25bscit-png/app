@@ -438,4 +438,40 @@ void main() {
     expect(find.text('1 RESULT'), findsOneWidget);
     expect(find.text('New Voter Registration (Form 6)'), findsOneWidget);
   });
+
+  testWidgets('Language switcher toggles Home dashboard between English and Tamil',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const HomeScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          notesStreamProvider.overrideWith((ref) => Stream.value([])),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Electra'), findsOneWidget);
+    expect(find.text('QUICK ACCESS'), findsOneWidget);
+
+    await tester.tap(find.text('தமிழ்'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('எலக்ட்ரா'), findsOneWidget);
+    expect(find.text('விரைவு அணுகல்'), findsOneWidget);
+  });
 }

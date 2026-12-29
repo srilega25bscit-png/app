@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_controller.dart';
@@ -41,6 +42,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
+    final language = ref.watch(languageControllerProvider);
+    final s = ref.watch(appStringsProvider);
     final authUser = ref.watch(authControllerProvider).user;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
@@ -51,7 +54,7 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             Icon(Icons.settings_rounded, color: colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            const Text('Settings'),
+            Text(s.settingsTitle),
           ],
         ),
       ),
@@ -61,7 +64,7 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionHeader(title: 'Account'),
+              SectionHeader(title: s.accountSection),
               AppCard(
                 child: Column(
                   children: [
@@ -96,7 +99,7 @@ class SettingsScreen extends ConsumerWidget {
                             color: AppColors.error),
                       ),
                       title: Text(
-                        'Log Out',
+                        s.logout,
                         style: textTheme.titleMedium
                             ?.copyWith(color: AppColors.error),
                       ),
@@ -107,36 +110,76 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'Appearance'),
+              SectionHeader(title: s.languageSection),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Theme Mode', style: textTheme.titleMedium),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Switch between System, crisp Blue & White Light, and Navy Dark modes.',
-                      style: textTheme.bodyMedium,
+                    Row(
+                      children: [
+                        Icon(Icons.translate_rounded,
+                            color: colorScheme.primary),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(s.languageSection, style: textTheme.titleMedium),
+                      ],
                     ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(s.languageSubtitle, style: textTheme.bodyMedium),
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<AppLanguage>(
+                        segments: const [
+                          ButtonSegment(
+                            value: AppLanguage.english,
+                            label: Text('English'),
+                            icon: Icon(Icons.language_rounded),
+                          ),
+                          ButtonSegment(
+                            value: AppLanguage.tamil,
+                            label: Text('தமிழ்'),
+                            icon: Icon(Icons.translate_rounded),
+                          ),
+                        ],
+                        selected: {language},
+                        onSelectionChanged: (selection) {
+                          ref
+                              .read(languageControllerProvider.notifier)
+                              .setLanguage(selection.first);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              SectionHeader(title: s.appearanceSection),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.themeMode, style: textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(s.themeModeSub, style: textTheme.bodyMedium),
                     const SizedBox(height: AppSpacing.md),
                     SizedBox(
                       width: double.infinity,
                       child: SegmentedButton<ThemeMode>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: ThemeMode.system,
-                            label: Text('System'),
-                            icon: Icon(Icons.brightness_auto_outlined),
+                            label: Text(s.themeSystem),
+                            icon: const Icon(Icons.brightness_auto_outlined),
                           ),
                           ButtonSegment(
                             value: ThemeMode.light,
-                            label: Text('Light'),
-                            icon: Icon(Icons.light_mode_outlined),
+                            label: Text(s.themeLight),
+                            icon: const Icon(Icons.light_mode_outlined),
                           ),
                           ButtonSegment(
                             value: ThemeMode.dark,
-                            label: Text('Dark'),
-                            icon: Icon(Icons.dark_mode_outlined),
+                            label: Text(s.themeDark),
+                            icon: const Icon(Icons.dark_mode_outlined),
                           ),
                         ],
                         selected: {themeMode},
@@ -151,7 +194,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: 'About'),
+              SectionHeader(title: s.aboutSection),
               AppCard(
                 child: Column(
                   children: [
@@ -165,7 +208,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       title: Text('Design System', style: textTheme.titleMedium),
                       subtitle: Text(
-                        'Blue & White Material 3 · Responsive breakpoints · Reusable components',
+                        'Blue & White Material 3 · English & தமிழ் · Responsive',
                         style: textTheme.bodyMedium,
                       ),
                     ),
@@ -178,12 +221,8 @@ class SettingsScreen extends ConsumerWidget {
                         child: Icon(Icons.replay_rounded,
                             color: colorScheme.primary),
                       ),
-                      title: Text('Replay Onboarding Tour',
+                      title: Text(s.replayOnboarding,
                           style: textTheme.titleMedium),
-                      subtitle: Text(
-                        'Review voter awareness, registration, eligibility & benefits.',
-                        style: textTheme.bodyMedium,
-                      ),
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () async {
                         await ref

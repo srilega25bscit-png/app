@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
@@ -26,13 +27,16 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
+    final s = ref.watch(appStringsProvider);
+    final language = ref.watch(languageControllerProvider);
     final authUser = ref.watch(authControllerProvider).user;
     final unreadCount = ref.watch(notificationsControllerProvider).unreadCount;
     final notesAsync = ref.watch(notesStreamProvider);
     final isWide = ResponsiveLayout.isWide(context);
     final firstName = (authUser?.fullName ?? '').trim().split(' ').first;
-    final greeting =
-        firstName.isNotEmpty ? 'Hello, $firstName' : 'Welcome to Electra';
+    final greeting = firstName.isNotEmpty
+        ? '${s.helloPrefix} $firstName'
+        : s.welcomeDefault;
 
     return Scaffold(
       appBar: AppBar(
@@ -40,17 +44,28 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Icon(Icons.how_to_vote_rounded, color: colorScheme.primary),
             const SizedBox(width: AppSpacing.sm),
-            const Text('Electra'),
+            Text(s.appName),
           ],
         ),
         actions: [
+          TextButton(
+            onPressed: () =>
+                ref.read(languageControllerProvider.notifier).toggleLanguage(),
+            child: Text(
+              language == AppLanguage.english ? 'தமிழ்' : 'EN',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.primary,
+              ),
+            ),
+          ),
           IconButton(
-            tooltip: 'Search',
+            tooltip: s.searchTooltip,
             icon: const Icon(Icons.search_rounded),
             onPressed: () => context.push('/search'),
           ),
           IconButton(
-            tooltip: 'Important Updates',
+            tooltip: s.importantUpdates,
             icon: unreadCount > 0
                 ? Badge(
                     label: Text('$unreadCount'),
@@ -60,7 +75,7 @@ class HomeScreen extends ConsumerWidget {
             onPressed: () => context.go('/updates'),
           ),
           IconButton(
-            tooltip: 'Profile',
+            tooltip: s.profileTooltip,
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => context.push('/profile'),
           ),
@@ -100,8 +115,8 @@ class HomeScreen extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Text(
                             authUser?.isEmailVerified == true
-                                ? 'Verified Voter Account'
-                                : 'Your Vote, Your Voice',
+                                ? s.verifiedVoter
+                                : s.tagline,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 12,
@@ -120,7 +135,7 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Access voter services, check eligibility, and stay updated with the latest election announcements.',
+                      s.heroSubtitle,
                       style: textTheme.bodyMedium?.copyWith(
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
@@ -130,7 +145,7 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               // Quick-access cards
-              const SectionHeader(title: 'Quick Access'),
+              SectionHeader(title: s.quickAccess),
               GridView(
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: isWide ? 4 : 2,
@@ -143,26 +158,26 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   _QuickAccessCard(
                     icon: Icons.app_registration_rounded,
-                    title: 'Register',
-                    subtitle: 'Enrollment guide',
+                    title: s.qaRegister,
+                    subtitle: s.qaRegisterSub,
                     onTap: () => context.push('/registration-guide'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.verified_user_rounded,
-                    title: 'Eligibility',
-                    subtitle: 'Check criteria',
+                    title: s.qaEligibility,
+                    subtitle: s.qaEligibilitySub,
                     onTap: () => context.push('/eligibility'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.location_on_rounded,
-                    title: 'Polling Booth',
-                    subtitle: 'Find station',
+                    title: s.qaBooth,
+                    subtitle: s.qaBoothSub,
                     onTap: () => context.push('/polling-station'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.campaign_rounded,
-                    title: 'Updates',
-                    subtitle: 'Latest alerts',
+                    title: s.qaUpdates,
+                    subtitle: s.qaUpdatesSub,
                     onTap: () => context.go('/updates'),
                   ),
                 ],
@@ -170,10 +185,10 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               // Voter Services highlight
               SectionHeader(
-                title: 'Voter Services',
+                title: s.voterServices,
                 trailing: TextButton(
                   onPressed: () => context.go('/services'),
-                  child: const Text('Explore All'),
+                  child: Text(s.exploreAll),
                 ),
               ),
               AppCard(
@@ -196,11 +211,11 @@ class HomeScreen extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Document & Registration Checklist',
+                          Text(s.docChecklistTitle,
                               style: textTheme.titleMedium),
                           const SizedBox(height: 2),
                           Text(
-                            'Prepare required proofs and verify your constituency status.',
+                            s.docChecklistSub,
                             style: textTheme.bodySmall,
                           ),
                         ],
@@ -213,10 +228,10 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.lg),
               // Important Updates preview
               SectionHeader(
-                title: 'Important Updates',
+                title: s.importantUpdates,
                 trailing: TextButton(
                   onPressed: () => context.go('/updates'),
-                  child: const Text('View All'),
+                  child: Text(s.viewAll),
                 ),
               ),
               for (final update in kElectionNotifications.take(2)) ...[
@@ -258,11 +273,11 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               // Offline-first personal polling reminders (Drift SQLite)
               SectionHeader(
-                title: 'My Polling Reminders',
+                title: s.myReminders,
                 trailing: TextButton.icon(
                   onPressed: () => _addReminder(ref),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Add'),
+                  label: Text(s.add),
                 ),
               ),
               notesAsync.when(
@@ -287,10 +302,9 @@ class HomeScreen extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       child: AppEmptyState(
                         icon: Icons.event_note_rounded,
-                        title: 'No reminders saved',
-                        subtitle:
-                            'Save personal offline reminders for polling day.',
-                        actionLabel: 'Add Reminder',
+                        title: s.noReminders,
+                        subtitle: s.noRemindersSub,
+                        actionLabel: s.addReminder,
                         onAction: () => _addReminder(ref),
                       ),
                     );
