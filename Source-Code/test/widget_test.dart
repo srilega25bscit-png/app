@@ -1,5 +1,6 @@
 import 'package:app/app.dart';
 import 'package:app/core/database/database_providers.dart';
+import 'package:app/features/awareness/presentation/awareness_screen.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
@@ -512,5 +513,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('digital PDF version'), findsOneWidget);
+  });
+
+  testWidgets('Awareness screen filters resources and opens article reader',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/awareness',
+      routes: [
+        GoRoute(
+          path: '/awareness',
+          builder: (context, state) => const AwarenessScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Learn. Participate. Lead.'), findsOneWidget);
+    expect(find.text('6 EDUCATIONAL RESOURCES'), findsOneWidget);
+
+    await tester.tap(find.text('Why Every Single Vote Matters'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('KEY TAKEAWAYS'), findsOneWidget);
   });
 }

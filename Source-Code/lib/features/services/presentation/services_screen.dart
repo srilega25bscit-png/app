@@ -91,6 +91,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.auto_stories_rounded,
+    title: 'Voter Awareness Library',
+    subtitle: 'Democratic articles, responsible voting & illustrated guides.',
+    statusLabel: 'Learn',
+    details: [
+      'Why every vote matters & informed choice tips',
+      'Secret ballot, EVM & VVPAT explained simply',
+      'Spotting misinformation & inclusive voting guides',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -217,6 +228,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/polling-station');
                       } else if (item.title == 'FAQs & Help') {
                         context.push('/faq');
+                      } else if (item.title == 'Voter Awareness Library') {
+                        context.push('/awareness');
                       } else {
                         _showServiceSheet(context, item);
                       }

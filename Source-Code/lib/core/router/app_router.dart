@@ -6,6 +6,7 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
+import '../../features/awareness/presentation/awareness_screen.dart';
 import '../../features/documents/presentation/documents_screen.dart';
 import '../../features/election_info/presentation/election_info_screen.dart';
 import '../../features/eligibility/presentation/eligibility_screen.dart';
@@ -116,6 +117,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/faq',
         pageBuilder: (context, state) => _fadePage(state, const FaqScreen()),
+      ),
+      GoRoute(
+        path: '/awareness',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const AwarenessScreen()),
+      ),
+      GoRoute(
+        path: '/faq',
+        pageBuilder: (context, state) => _fadePage(state, const FaqScreen()),
+      ),
+      GoRoute(
+        path: '/awareness',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const AwarenessScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
