@@ -84,7 +84,8 @@ class SettingsScreen extends ConsumerWidget {
                       trailing: authUser?.isEmailVerified == true
                           ? const Icon(Icons.verified_rounded,
                               color: AppColors.success)
-                          : null,
+                          : const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/profile'),
                     ),
                     const Divider(height: AppSpacing.lg),
                     ListTile(

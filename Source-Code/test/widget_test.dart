@@ -2,6 +2,7 @@ import 'package:app/app.dart';
 import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
+import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -80,5 +81,40 @@ void main() {
     expect(find.text('VOTER SERVICES'), findsOneWidget);
     expect(find.text('IMPORTANT UPDATES'), findsOneWidget);
     expect(find.text('No reminders saved'), findsOneWidget);
+  });
+
+  testWidgets('Profile screen renders editable info, preferences, and settings',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'profile_full_name': 'Asha Kumar',
+      'profile_constituency': 'Ward 12',
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/profile',
+      routes: [
+        GoRoute(
+          path: '/profile',
+          builder: (context, state) => const ProfileScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Asha Kumar'), findsWidgets);
+    expect(find.text('PERSONAL INFORMATION'), findsOneWidget);
+    expect(find.text('PREFERENCES'), findsOneWidget);
+    expect(find.text('ACCOUNT SETTINGS'), findsOneWidget);
+    expect(find.text('Save Changes'), findsOneWidget);
   });
 }
