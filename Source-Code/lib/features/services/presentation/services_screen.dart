@@ -58,6 +58,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.folder_copy_rounded,
+    title: 'Required Documents',
+    subtitle: 'Identity, age & address proofs with exportable checklist.',
+    statusLabel: 'Docs',
+    details: [
+      'Identity Proof: Aadhaar, Passport, PAN, Driving License',
+      'Age Proof: Birth Certificate, 10th Certificate, Passport',
+      'Address Proof: Utility Bill, Bank Passbook, Rent Deed',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -169,6 +180,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/registration-guide');
                       } else if (item.title == 'Voter ID (EPIC) Hub') {
                         context.push('/voter-id');
+                      } else if (item.title == 'Required Documents') {
+                        context.push('/documents');
                       } else {
                         _showServiceSheet(context, item);
                       }

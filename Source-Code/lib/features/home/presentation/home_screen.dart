@@ -166,7 +166,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               AppCard(
-                onTap: () => context.go('/services'),
+                onTap: () => context.push('/documents'),
                 child: Row(
                   children: [
                     Container(

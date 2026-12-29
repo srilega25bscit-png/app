@@ -6,6 +6,7 @@ import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
+import '../../features/documents/presentation/documents_screen.dart';
 import '../../features/eligibility/presentation/eligibility_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -80,6 +81,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/voter-id',
         pageBuilder: (context, state) =>
             _fadePage(state, const VoterIdScreen()),
+      ),
+      GoRoute(
+        path: '/documents',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const DocumentsScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

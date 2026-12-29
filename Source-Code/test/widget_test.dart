@@ -5,6 +5,7 @@ import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
+import 'package:app/features/documents/presentation/documents_screen.dart';
 import 'package:app/features/voter_id/presentation/voter_id_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,5 +225,40 @@ void main() {
     expect(find.text('APPLICATION GUIDANCE'), findsOneWidget);
     expect(find.text('CORRECTION PROCEDURES'), findsOneWidget);
     expect(find.text('https://voters.eci.gov.in/home/track'), findsOneWidget);
+  });
+
+  testWidgets('Documents screen organizes proofs and toggles checklist items',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/documents',
+      routes: [
+        GoRoute(
+          path: '/documents',
+          builder: (context, state) => const DocumentsScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 15 Documents Ready'), findsOneWidget);
+    expect(find.text('IDENTITY PROOF'), findsOneWidget);
+    expect(find.text('Export / Download Checklist'), findsOneWidget);
+
+    await tester.tap(find.text('Aadhaar Card').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 15 Documents Ready'), findsOneWidget);
   });
 }
