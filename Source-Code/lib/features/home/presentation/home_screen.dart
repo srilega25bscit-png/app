@@ -40,15 +40,26 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: 12,
         title: Row(
           children: [
             Icon(Icons.how_to_vote_rounded, color: colorScheme.primary),
-            const SizedBox(width: AppSpacing.sm),
-            Text(s.appName),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                s.appName,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
         ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: Size.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             onPressed: () =>
                 ref.read(languageControllerProvider.notifier).toggleLanguage(),
             child: Text(
@@ -60,11 +71,13 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: s.searchTooltip,
             icon: const Icon(Icons.search_rounded),
             onPressed: () => context.push('/search'),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: s.importantUpdates,
             icon: unreadCount > 0
                 ? Badge(
@@ -75,6 +88,7 @@ class HomeScreen extends ConsumerWidget {
             onPressed: () => context.go('/updates'),
           ),
           IconButton(
+            visualDensity: VisualDensity.compact,
             tooltip: s.profileTooltip,
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => context.push('/profile'),
@@ -113,14 +127,17 @@ class HomeScreen extends ConsumerWidget {
                             color: Colors.white,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            authUser?.isEmailVerified == true
-                                ? s.verifiedVoter
-                                : s.tagline,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                          Flexible(
+                            child: Text(
+                              authUser?.isEmailVerified == true
+                                  ? s.verifiedVoter
+                                  : s.tagline,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
