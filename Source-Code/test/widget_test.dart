@@ -3,6 +3,7 @@ import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -25,9 +26,10 @@ void main() {
     expect(find.text('Project Setup Ready'), findsOneWidget);
     expect(find.text('No records yet'), findsOneWidget);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
 
-    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('Theme Mode'), findsOneWidget);
   });
 }
