@@ -45,6 +45,11 @@ class HomeScreen extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => context.push('/search'),
+          ),
+          IconButton(
             tooltip: 'Important Updates',
             icon: unreadCount > 0
                 ? Badge(

@@ -164,6 +164,13 @@ class ServicesScreen extends StatelessWidget {
             const Text('Voter Services'),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Search',
+            icon: const Icon(Icons.search_rounded),
+            onPressed: () => context.push('/search'),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: ResponsiveLayout(

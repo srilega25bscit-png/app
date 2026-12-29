@@ -6,6 +6,7 @@ import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/polling_station/presentation/polling_station_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
+import 'package:app/features/search/presentation/global_search_screen.dart';
 import 'package:app/features/updates/presentation/updates_screen.dart';
 import 'package:app/features/documents/presentation/documents_screen.dart';
 import 'package:app/features/election_info/presentation/election_info_screen.dart';
@@ -401,5 +402,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('All Caught Up!'), findsOneWidget);
+  });
+
+  testWidgets('Global search filters across categories and keywords',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/search',
+      routes: [
+        GoRoute(
+          path: '/search',
+          builder: (context, state) => const GlobalSearchScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Search Electra'), findsOneWidget);
+    expect(find.text('15 RESULTS'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Form 6');
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 RESULT'), findsOneWidget);
+    expect(find.text('New Voter Registration (Form 6)'), findsOneWidget);
   });
 }

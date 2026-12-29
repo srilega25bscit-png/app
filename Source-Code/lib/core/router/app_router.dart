@@ -14,6 +14,7 @@ import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/polling_station/presentation/polling_station_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/registration_guide/presentation/registration_guide_screen.dart';
+import '../../features/search/presentation/global_search_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -104,6 +105,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/polling-station',
         pageBuilder: (context, state) =>
             _fadePage(state, const PollingStationScreen()),
+      ),
+      GoRoute(
+        path: '/search',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const GlobalSearchScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
