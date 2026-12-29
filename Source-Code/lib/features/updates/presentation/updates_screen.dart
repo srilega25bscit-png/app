@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -88,6 +89,13 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
             const Text('Important Updates'),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Election Information',
+            icon: const Icon(Icons.info_outline_rounded),
+            onPressed: () => context.push('/election-info'),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: ResponsiveLayout(

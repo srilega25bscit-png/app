@@ -69,6 +69,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.account_balance_rounded,
+    title: 'Election Information',
+    subtitle: 'Election types, democratic systems & polling guidelines.',
+    statusLabel: 'Info',
+    details: [
+      'General, State, Local Body, and By-Elections explained',
+      'FPTP, Parliamentary Democracy & Secret Ballot overview',
+      'Voter responsibilities and Model Code of Conduct guidelines',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -182,6 +193,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/voter-id');
                       } else if (item.title == 'Required Documents') {
                         context.push('/documents');
+                      } else if (item.title == 'Election Information') {
+                        context.push('/election-info');
                       } else {
                         _showServiceSheet(context, item);
                       }

@@ -6,6 +6,7 @@ import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
 import 'package:app/features/documents/presentation/documents_screen.dart';
+import 'package:app/features/election_info/presentation/election_info_screen.dart';
 import 'package:app/features/voter_id/presentation/voter_id_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -260,5 +261,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1 of 15 Documents Ready'), findsOneWidget);
+  });
+
+  testWidgets('Election info screen renders all civic sections',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/election-info',
+      routes: [
+        GoRoute(
+          path: '/election-info',
+          builder: (context, state) => const ElectionInfoScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Understanding Elections'), findsOneWidget);
+    expect(find.text('ELECTION TYPES'), findsOneWidget);
+    expect(find.text('DEMOCRATIC SYSTEMS'), findsOneWidget);
+    expect(find.text('VOTER RESPONSIBILITIES'), findsOneWidget);
+    expect(find.text('IMPORTANT ELECTION GUIDELINES'), findsOneWidget);
   });
 }
