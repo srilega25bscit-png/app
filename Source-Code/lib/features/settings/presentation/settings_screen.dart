@@ -218,6 +218,19 @@ class SettingsScreen extends ConsumerWidget {
                       leading: CircleAvatar(
                         backgroundColor:
                             colorScheme.primary.withValues(alpha: 0.1),
+                        child: Icon(Icons.help_outline_rounded,
+                            color: colorScheme.primary),
+                      ),
+                      title: Text('FAQs & Help', style: textTheme.titleMedium),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/faq'),
+                    ),
+                    const Divider(height: AppSpacing.lg),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            colorScheme.primary.withValues(alpha: 0.1),
                         child: Icon(Icons.replay_rounded,
                             color: colorScheme.primary),
                       ),

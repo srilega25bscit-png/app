@@ -10,6 +10,7 @@ import 'package:app/features/search/presentation/global_search_screen.dart';
 import 'package:app/features/updates/presentation/updates_screen.dart';
 import 'package:app/features/documents/presentation/documents_screen.dart';
 import 'package:app/features/election_info/presentation/election_info_screen.dart';
+import 'package:app/features/faq/presentation/faq_screen.dart';
 import 'package:app/features/voter_id/presentation/voter_id_screen.dart';
 import 'package:app/features/voting_process/presentation/voting_process_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -473,5 +474,43 @@ void main() {
 
     expect(find.text('எலக்ட்ரா'), findsOneWidget);
     expect(find.text('விரைவு அணுகல்'), findsOneWidget);
+  });
+
+  testWidgets('FAQ screen searches questions and expands answers',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/faq',
+      routes: [
+        GoRoute(
+          path: '/faq',
+          builder: (context, state) => const FaqScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Frequently Asked Questions'), findsOneWidget);
+    expect(find.text('12 QUESTIONS'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'e-EPIC');
+    await tester.pumpAndSettle();
+
+    expect(find.text('What is an e-EPIC?'), findsOneWidget);
+    await tester.tap(find.text('What is an e-EPIC?'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('digital PDF version'), findsOneWidget);
   });
 }

@@ -80,6 +80,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.help_outline_rounded,
+    title: 'FAQs & Help',
+    subtitle: 'Quick searchable answers for common voter questions.',
+    statusLabel: 'FAQ',
+    details: [
+      'Registration, eligibility, Voter ID, documents & polling day',
+      'Expandable plain-language answers',
+      'Built-in keyword search & category filtering',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -204,6 +215,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/election-info');
                       } else if (item.title == 'Polling Station Locator') {
                         context.push('/polling-station');
+                      } else if (item.title == 'FAQs & Help') {
+                        context.push('/faq');
                       } else {
                         _showServiceSheet(context, item);
                       }

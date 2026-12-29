@@ -9,6 +9,7 @@ import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/documents/presentation/documents_screen.dart';
 import '../../features/election_info/presentation/election_info_screen.dart';
 import '../../features/eligibility/presentation/eligibility_screen.dart';
+import '../../features/faq/presentation/faq_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/polling_station/presentation/polling_station_screen.dart';
@@ -111,6 +112,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/search',
         pageBuilder: (context, state) =>
             _fadePage(state, const GlobalSearchScreen()),
+      ),
+      GoRoute(
+        path: '/faq',
+        pageBuilder: (context, state) => _fadePage(state, const FaqScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
