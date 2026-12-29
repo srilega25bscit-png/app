@@ -5,6 +5,7 @@ import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
+import 'package:app/features/voter_id/presentation/voter_id_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -189,5 +190,39 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1 of 5 Steps Completed'), findsOneWidget);
+  });
+
+  testWidgets('Voter ID screen displays EPIC card, corrections, and links',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'voter_id_epic_number': 'ABC1234567',
+      'profile_full_name': 'Asha Kumar',
+    });
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/voter-id',
+      routes: [
+        GoRoute(
+          path: '/voter-id',
+          builder: (context, state) => const VoterIdScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ABC1234567'), findsOneWidget);
+    expect(find.text('APPLICATION GUIDANCE'), findsOneWidget);
+    expect(find.text('CORRECTION PROCEDURES'), findsOneWidget);
+    expect(find.text('https://voters.eci.gov.in/home/track'), findsOneWidget);
   });
 }

@@ -15,6 +15,7 @@ import '../../features/services/presentation/services_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
 import '../../features/updates/presentation/updates_screen.dart';
+import '../../features/voter_id/presentation/voter_id_screen.dart';
 import '../widgets/responsive_layout.dart';
 
 CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) {
@@ -74,6 +75,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/registration-guide',
         pageBuilder: (context, state) =>
             _fadePage(state, const RegistrationGuideScreen()),
+      ),
+      GoRoute(
+        path: '/voter-id',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const VoterIdScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

@@ -59,13 +59,13 @@ const List<_ServiceItem> _services = [
   ),
   _ServiceItem(
     icon: Icons.description_rounded,
-    title: 'Document Checklist',
-    subtitle: 'Required proofs for enrollment and profile updates.',
-    statusLabel: 'Checklist',
+    title: 'Voter ID (EPIC) Hub',
+    subtitle: 'Card info, corrections, and official status links.',
+    statusLabel: 'EPIC',
     details: [
-      'Government-issued photo identification',
-      'Recent address or utility verification',
-      'Passport-size photograph (if filing offline)',
+      'Save your EPIC number for quick offline reference',
+      'Review Form 6 new issuance & Form 8 correction steps',
+      'Copy official status-checking and e-EPIC download links',
     ],
   ),
 ];
@@ -167,6 +167,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/eligibility');
                       } else if (item.title == 'Voter Registration Guide') {
                         context.push('/registration-guide');
+                      } else if (item.title == 'Voter ID (EPIC) Hub') {
+                        context.push('/voter-id');
                       } else {
                         _showServiceSheet(context, item);
                       }

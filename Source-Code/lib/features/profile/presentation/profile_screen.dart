@@ -411,6 +411,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.badge_outlined,
+                          color: colorScheme.primary),
+                      title: Text('Voter ID (EPIC) Hub',
+                          style: textTheme.titleMedium),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/voter-id'),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.lock_reset_rounded,
                           color: colorScheme.primary),
                       title: Text('Reset Password',
