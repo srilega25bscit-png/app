@@ -195,6 +195,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/documents');
                       } else if (item.title == 'Election Information') {
                         context.push('/election-info');
+                      } else if (item.title == 'Polling Station Locator') {
+                        context.push('/voting-process');
                       } else {
                         _showServiceSheet(context, item);
                       }

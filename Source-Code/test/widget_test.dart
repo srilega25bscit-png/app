@@ -8,6 +8,7 @@ import 'package:app/features/registration_guide/presentation/registration_guide_
 import 'package:app/features/documents/presentation/documents_screen.dart';
 import 'package:app/features/election_info/presentation/election_info_screen.dart';
 import 'package:app/features/voter_id/presentation/voter_id_screen.dart';
+import 'package:app/features/voting_process/presentation/voting_process_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -293,5 +294,38 @@ void main() {
     expect(find.text('DEMOCRATIC SYSTEMS'), findsOneWidget);
     expect(find.text('VOTER RESPONSIBILITIES'), findsOneWidget);
     expect(find.text('IMPORTANT ELECTION GUIDELINES'), findsOneWidget);
+  });
+
+  testWidgets('Voting process screen renders steps and polling day instructions',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/voting-process',
+      routes: [
+        GoRoute(
+          path: '/voting-process',
+          builder: (context, state) => const VotingProcessScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your Polling Day Guide'), findsOneWidget);
+    expect(find.text('STEP-BY-STEP VOTING FLOW'), findsOneWidget);
+    expect(find.text('Reach Your Polling Station'), findsOneWidget);
+    expect(find.text('POLLING DAY INSTRUCTIONS'), findsOneWidget);
+    expect(find.text("Do's"), findsOneWidget);
+    expect(find.text("Don'ts"), findsOneWidget);
   });
 }
