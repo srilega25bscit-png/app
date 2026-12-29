@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../bookmarks/data/bookmarks_controller.dart';
 
 enum AwarenessCategory {
   articles('Articles', Icons.menu_book_rounded),
@@ -124,15 +126,38 @@ const List<AwarenessContent> kAwarenessItems = [
   ),
 ];
 
-class AwarenessScreen extends StatefulWidget {
+class AwarenessScreen extends ConsumerStatefulWidget {
   const AwarenessScreen({super.key});
 
   @override
-  State<AwarenessScreen> createState() => _AwarenessScreenState();
+  ConsumerState<AwarenessScreen> createState() => _AwarenessScreenState();
 }
 
-class _AwarenessScreenState extends State<AwarenessScreen> {
+class _AwarenessScreenState extends ConsumerState<AwarenessScreen> {
   AwarenessCategory? _selectedCategory;
+
+  BookmarkItem _toBookmark(AwarenessContent item) => BookmarkItem(
+        id: 'awareness_${item.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}',
+        title: item.title,
+        subtitle: item.subtitle,
+        category: item.category.label,
+        route: '/awareness',
+      );
+
+  Future<void> _toggleBookmark(AwarenessContent item) async {
+    final added = await ref
+        .read(bookmarksControllerProvider.notifier)
+        .toggle(_toBookmark(item));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          added ? 'Saved to bookmarks' : 'Removed from bookmarks',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   void _openArticle(AwarenessContent item) {
     final textTheme = Theme.of(context).textTheme;
@@ -238,6 +263,13 @@ class _AwarenessScreenState extends State<AwarenessScreen> {
               context.canPop() ? context.pop() : context.go('/home'),
         ),
         title: const Text('Voter Awareness'),
+        actions: [
+          IconButton(
+            tooltip: 'Saved Bookmarks',
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () => context.push('/bookmarks'),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: ResponsiveLayout(
@@ -331,6 +363,10 @@ class _AwarenessScreenState extends State<AwarenessScreen> {
                 itemCount: filtered.length,
                 itemBuilder: (context, index) {
                   final item = filtered[index];
+                  final bookmark = _toBookmark(item);
+                  final isSaved = ref
+                      .watch(bookmarksControllerProvider)
+                      .any((b) => b.id == bookmark.id);
                   return AppCard(
                     onTap: () => _openArticle(item),
                     child: Column(
@@ -354,15 +390,31 @@ class _AwarenessScreenState extends State<AwarenessScreen> {
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
-                              child: Text(
-                                item.category.label,
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.category.label,
+                                    style: textTheme.bodySmall?.copyWith(
+                                      color: colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  Text(item.readTime,
+                                      style: textTheme.bodySmall),
+                                ],
                               ),
                             ),
-                            Text(item.readTime, style: textTheme.bodySmall),
+                            IconButton(
+                              tooltip: isSaved ? 'Remove bookmark' : 'Bookmark',
+                              icon: Icon(
+                                isSaved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: colorScheme.primary,
+                              ),
+                              onPressed: () => _toggleBookmark(item),
+                            ),
                           ],
                         ),
                         Column(

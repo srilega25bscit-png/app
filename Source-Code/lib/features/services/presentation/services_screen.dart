@@ -113,6 +113,17 @@ const List<_ServiceItem> _services = [
     ],
   ),
   _ServiceItem(
+    icon: Icons.bookmarks_rounded,
+    title: 'Saved Bookmarks',
+    subtitle: 'Manage your saved articles, guides & voter resources.',
+    statusLabel: 'Saved',
+    details: [
+      'Save key voter awareness articles offline',
+      'Filter bookmarks by category',
+      'Remove or undo saved items anytime',
+    ],
+  ),
+  _ServiceItem(
     icon: Icons.description_rounded,
     title: 'Voter ID (EPIC) Hub',
     subtitle: 'Card info, corrections, and official status links.',
@@ -243,6 +254,8 @@ class ServicesScreen extends StatelessWidget {
                         context.push('/awareness');
                       } else if (item.title == 'Voter Knowledge Quiz') {
                         context.push('/quiz');
+                      } else if (item.title == 'Saved Bookmarks') {
+                        context.push('/bookmarks');
                       } else {
                         _showServiceSheet(context, item);
                       }

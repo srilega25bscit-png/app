@@ -1,6 +1,8 @@
 import 'package:app/app.dart';
 import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/awareness/presentation/awareness_screen.dart';
+import 'package:app/features/bookmarks/data/bookmarks_controller.dart';
+import 'package:app/features/bookmarks/presentation/bookmarks_screen.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
@@ -587,5 +589,54 @@ void main() {
 
     expect(find.text('Correct!'), findsOneWidget);
     expect(find.text('Score: 1'), findsOneWidget);
+  });
+
+  testWidgets('Bookmarks screen saves, displays, and removes items',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/bookmarks',
+      routes: [
+        GoRoute(
+          path: '/bookmarks',
+          builder: (context, state) => const BookmarksScreen(),
+        ),
+      ],
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(bookmarksControllerProvider.notifier).toggle(
+          const BookmarkItem(
+            id: 'b1',
+            title: 'Why Every Single Vote Matters',
+            subtitle: 'How turnout shapes civic policies.',
+            category: 'Articles',
+            route: '/awareness',
+          ),
+        );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 Saved Item'), findsOneWidget);
+    expect(find.text('Why Every Single Vote Matters'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No bookmarks saved yet'), findsOneWidget);
   });
 }

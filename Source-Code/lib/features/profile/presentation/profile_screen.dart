@@ -411,6 +411,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                     ListTile(
                       contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.bookmarks_outlined,
+                          color: colorScheme.primary),
+                      title: Text('Saved Bookmarks',
+                          style: textTheme.titleMedium),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/bookmarks'),
+                    ),
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.badge_outlined,
                           color: colorScheme.primary),
                       title: Text('Voter ID (EPIC) Hub',
