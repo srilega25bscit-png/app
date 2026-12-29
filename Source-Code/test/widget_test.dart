@@ -3,11 +3,11 @@ import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('First-time flow: Splash -> Onboarding (4 slides) -> Home -> Settings',
+  testWidgets(
+      'First-time flow: Splash -> Onboarding (4 slides) -> Login -> Register',
       (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -47,15 +47,15 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
-    // Home screen
-    expect(find.text('Project Setup Ready'), findsOneWidget);
-    expect(find.text('No records yet'), findsOneWidget);
+    // Login screen
+    expect(find.text('Welcome to Electra'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
 
-    // Navigate to Settings
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    // Navigate to Register screen
+    await tester.tap(find.text('Create Account'));
     await tester.pumpAndSettle();
 
-    expect(find.text('APPEARANCE'), findsOneWidget);
-    expect(find.text('Replay Onboarding Tour'), findsOneWidget);
+    expect(find.text('Join Electra'), findsOneWidget);
+    expect(find.text('Confirm Password'), findsOneWidget);
   });
 }

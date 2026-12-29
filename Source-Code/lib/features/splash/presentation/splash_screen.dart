@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../auth/data/auth_controller.dart';
 import '../../onboarding/data/onboarding_controller.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -72,7 +73,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _navTimer?.cancel();
     if (!mounted) return;
     final completed = ref.read(onboardingCompletedProvider);
-    context.go(completed ? '/home' : '/onboarding');
+    if (!completed) {
+      context.go('/onboarding');
+      return;
+    }
+    final user = ref.read(authControllerProvider).user;
+    if (user == null) {
+      context.go('/login');
+    } else if (!user.isEmailVerified) {
+      context.go('/verify-email');
+    } else {
+      context.go('/home');
+    }
   }
 
   @override
