@@ -10,6 +10,7 @@ import '../../features/eligibility/presentation/eligibility_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/registration_guide/presentation/registration_guide_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -68,6 +69,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/eligibility',
         pageBuilder: (context, state) =>
             _fadePage(state, const EligibilityScreen()),
+      ),
+      GoRoute(
+        path: '/registration-guide',
+        pageBuilder: (context, state) =>
+            _fadePage(state, const RegistrationGuideScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

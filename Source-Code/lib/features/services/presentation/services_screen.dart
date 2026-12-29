@@ -165,6 +165,8 @@ class ServicesScreen extends StatelessWidget {
                     onTap: () {
                       if (item.title == 'Eligibility Checker') {
                         context.push('/eligibility');
+                      } else if (item.title == 'Voter Registration Guide') {
+                        context.push('/registration-guide');
                       } else {
                         _showServiceSheet(context, item);
                       }

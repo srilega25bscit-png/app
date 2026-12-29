@@ -4,6 +4,7 @@ import 'package:app/features/home/data/notes_repository.dart';
 import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
+import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -152,5 +153,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1 of 6 Requirements Met'), findsOneWidget);
+  });
+
+  testWidgets('Registration guide shows steps, documents, and official links',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/registration-guide',
+      routes: [
+        GoRoute(
+          path: '/registration-guide',
+          builder: (context, state) => const RegistrationGuideScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 of 5 Steps Completed'), findsOneWidget);
+    expect(find.text('Confirm Eligibility'), findsOneWidget);
+    expect(find.text('REQUIRED DETAILS & DOCUMENTS'), findsOneWidget);
+    expect(find.text('https://voters.eci.gov.in'), findsOneWidget);
+
+    await tester.tap(find.text('Confirm Eligibility'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 of 5 Steps Completed'), findsOneWidget);
   });
 }

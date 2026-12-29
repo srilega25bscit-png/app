@@ -134,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.app_registration_rounded,
                     title: 'Register',
                     subtitle: 'Enrollment guide',
-                    onTap: () => context.go('/services'),
+                    onTap: () => context.push('/registration-guide'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.verified_user_rounded,
