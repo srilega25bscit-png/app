@@ -145,8 +145,8 @@ class HomeScreen extends ConsumerWidget {
                   _QuickAccessCard(
                     icon: Icons.location_on_rounded,
                     title: 'Polling Booth',
-                    subtitle: 'Voting guide',
-                    onTap: () => context.push('/voting-process'),
+                    subtitle: 'Find station',
+                    onTap: () => context.push('/polling-station'),
                   ),
                   _QuickAccessCard(
                     icon: Icons.campaign_rounded,

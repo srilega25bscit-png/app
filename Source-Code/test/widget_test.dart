@@ -3,6 +3,7 @@ import 'package:app/core/database/database_providers.dart';
 import 'package:app/features/home/data/notes_repository.dart';
 import 'package:app/features/eligibility/presentation/eligibility_screen.dart';
 import 'package:app/features/home/presentation/home_screen.dart';
+import 'package:app/features/polling_station/presentation/polling_station_screen.dart';
 import 'package:app/features/profile/presentation/profile_screen.dart';
 import 'package:app/features/registration_guide/presentation/registration_guide_screen.dart';
 import 'package:app/features/documents/presentation/documents_screen.dart';
@@ -327,5 +328,42 @@ void main() {
     expect(find.text('POLLING DAY INSTRUCTIONS'), findsOneWidget);
     expect(find.text("Do's"), findsOneWidget);
     expect(find.text("Don'ts"), findsOneWidget);
+  });
+
+  testWidgets('Polling station screen searches booths and shows official links',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    final router = GoRouter(
+      initialLocation: '/polling-station',
+      routes: [
+        GoRoute(
+          path: '/polling-station',
+          builder: (context, state) => const PollingStationScreen(),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+        ],
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Find Your Polling Booth'), findsOneWidget);
+    expect(find.text('PS-101-A'), findsOneWidget);
+    expect(find.text('OFFICIAL SEARCH SERVICES'), findsOneWidget);
+    expect(find.text('https://electoralsearch.eci.gov.in'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'Ward 19');
+    await tester.pumpAndSettle();
+
+    expect(find.text('PS-309-C'), findsOneWidget);
+    expect(find.text('PS-101-A'), findsNothing);
   });
 }

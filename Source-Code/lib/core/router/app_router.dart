@@ -11,6 +11,7 @@ import '../../features/election_info/presentation/election_info_screen.dart';
 import '../../features/eligibility/presentation/eligibility_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/polling_station/presentation/polling_station_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/registration_guide/presentation/registration_guide_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
@@ -100,14 +101,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _fadePage(state, const VotingProcessScreen()),
       ),
       GoRoute(
-        path: '/election-info',
+        path: '/polling-station',
         pageBuilder: (context, state) =>
-            _fadePage(state, const ElectionInfoScreen()),
-      ),
-      GoRoute(
-        path: '/voting-process',
-        pageBuilder: (context, state) =>
-            _fadePage(state, const VotingProcessScreen()),
+            _fadePage(state, const PollingStationScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
