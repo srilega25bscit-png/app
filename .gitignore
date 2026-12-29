@@ -1,0 +1,25 @@
+# Flutter / Dart build artifacts
+Source-Code/.dart_tool/
+Source-Code/build/
+Source-Code/.flutter-plugins
+Source-Code/.flutter-plugins-dependencies
+Source-Code/.packages
+
+# Android local / signing / secrets
+Source-Code/android/local.properties
+Source-Code/android/key.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Release binaries
+apk/*.apk
+apk/*.aab
+
+# OS
+.DS_Store
+Thumbs.db
