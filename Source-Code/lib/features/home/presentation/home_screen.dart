@@ -9,7 +9,7 @@ import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/responsive_layout.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../auth/data/auth_controller.dart';
-import '../../updates/presentation/updates_screen.dart';
+import '../../updates/data/notifications_controller.dart';
 import '../data/notes_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -27,6 +27,7 @@ class HomeScreen extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final authUser = ref.watch(authControllerProvider).user;
+    final unreadCount = ref.watch(notificationsControllerProvider).unreadCount;
     final notesAsync = ref.watch(notesStreamProvider);
     final isWide = ResponsiveLayout.isWide(context);
     final firstName = (authUser?.fullName ?? '').trim().split(' ').first;
@@ -45,7 +46,12 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Important Updates',
-            icon: const Icon(Icons.notifications_outlined),
+            icon: unreadCount > 0
+                ? Badge(
+                    label: Text('$unreadCount'),
+                    child: const Icon(Icons.notifications_outlined),
+                  )
+                : const Icon(Icons.notifications_outlined),
             onPressed: () => context.go('/updates'),
           ),
           IconButton(
@@ -208,7 +214,7 @@ class HomeScreen extends ConsumerWidget {
                   child: const Text('View All'),
                 ),
               ),
-              for (final update in kElectionUpdates.take(2)) ...[
+              for (final update in kElectionNotifications.take(2)) ...[
                 AppCard(
                   onTap: () => context.go('/updates'),
                   child: Row(
@@ -230,7 +236,7 @@ class HomeScreen extends ConsumerWidget {
                             Text(update.summary, style: textTheme.bodySmall),
                             const SizedBox(height: 4),
                             Text(
-                              '${update.category} · ${update.dateLabel}',
+                              '${update.categoryLabel} · ${update.dateLabel}',
                               style: textTheme.bodySmall?.copyWith(
                                 color: colorScheme.primary,
                                 fontWeight: FontWeight.w600,
